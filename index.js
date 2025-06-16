@@ -3,7 +3,7 @@ const cors = require('cors')
 require('dotenv').config()
 const app = express()
 const port = process.env.PORT || 3000
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 // middleWere
 
@@ -29,6 +29,43 @@ async function run() {
     try {
         // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
+
+
+        const postCollections = client.db('DevTalks').collection('talks');
+
+        app.post('/allTask', async (req, res) => {
+            const newPost = req.body;
+            const result = await postCollections.insertOne(newPost)
+            res.send(result)
+        })
+
+        //  get all data
+
+        app.get('/allTask', async (req, res) => {
+            const newPost = req.body;
+            const result = await postCollections.find(newPost).toArray();
+            res.send(result)
+        })
+
+        // get specific data with id
+
+        app.get('/allTask/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const result = await postCollections.findOne(query);
+            res.send(result)
+        })
+
+
+
+
+
+
+
+
+
+
+
         // Send a ping to confirm a successful connection
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
