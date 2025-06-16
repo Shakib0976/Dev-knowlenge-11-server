@@ -56,6 +56,13 @@ async function run() {
             res.send(result)
         })
 
+        app.get('/allTask/email/:email' , async(req , res) => {
+            const email = req.params.email;
+            const query = {email}
+            const result =await postCollections.find(query).toArray();
+            res.send(result)
+        })
+
 
 
 

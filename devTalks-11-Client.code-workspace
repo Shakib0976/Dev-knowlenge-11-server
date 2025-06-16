@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../devTalks-11-Client"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "devTalks-11-Client"
+	}
+}
