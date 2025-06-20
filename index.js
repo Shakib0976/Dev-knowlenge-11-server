@@ -56,19 +56,40 @@ async function run() {
             res.send(result)
         })
 
-        app.get('/allTask/email/:email' , async(req , res) => {
+        app.get('/allTask/email/:email', async (req, res) => {
             const email = req.params.email;
-            const query = {email}
-            const result =await postCollections.find(query).toArray();
+            const query = { email }
+            const result = await postCollections.find(query).toArray();
             res.send(result)
         })
 
         // delete 
-        app.delete('/allTask/:id' , async (req , res) => {
+        app.delete('/allTask/:id', async (req, res) => {
             const id = req.params.id;
-            const query = { _id : new ObjectId(id)}
+            const query = { _id: new ObjectId(id) }
             const result = await postCollections.deleteOne(query);
             res.send(result);
+        })
+
+
+        // update data 
+        app.put('/allTask/:id', async (req, res) => {
+            const id = req.params.id;
+            console.log(id);
+            const updateTask = req.body;
+            console.log(req.body);
+            try {
+                const result = await postCollections.updateOne(
+                    { _id: new ObjectId(id) },
+                    { $set: updateTask }
+                );
+                
+                return res.send(result);
+
+            } catch (error) {
+                console.error(error);
+                res.status(500).json({ message: 'Server error during update' });
+            }
         })
 
 
