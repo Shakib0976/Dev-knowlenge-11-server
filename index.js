@@ -32,6 +32,7 @@ async function run() {
 
 
         const postCollections = client.db('DevTalks').collection('talks');
+        const commentCollections = client.db('DevTalks').collection('comments');
 
         app.post('/allTask', async (req, res) => {
             const newPost = req.body;
@@ -83,13 +84,78 @@ async function run() {
                     { _id: new ObjectId(id) },
                     { $set: updateTask }
                 );
-                
+
                 return res.send(result);
 
             } catch (error) {
                 console.error(error);
                 res.status(500).json({ message: 'Server error during update' });
             }
+        })
+
+        // post comment
+
+        app.post('/comment', async (req, res) => {
+            const comment = req.body;
+            const result = await commentCollections.insertOne(comment);
+            res.send(result)
+        })
+
+        // get all comments
+        app.get('/comment', async (req, res) => {
+            const comment = req.body;
+            const result = await commentCollections.find(comment).toArray();
+            res.send(result)
+        })
+
+        // get comments by article id 
+
+        app.get('/comment/:articleID', async (req, res) => {
+            const articleID = req.params.articleID;
+            const query = { articleId: articleID }
+            const result = await commentCollections.find(query).toArray();
+            res.send(result);
+        })
+
+
+        // like filtering 
+
+        app.patch('/like/:articleID', async (req, res) => {
+            const id = req.params.articleID
+            const email = req.body.email;
+            const filter = {_id : new ObjectId(id) }
+            const article = await postCollections.findOne(filter)
+            
+            const alreadyLiked = article?.likeBy.includes(email)
+            console.log(
+                'ekdom shurute like er obostha---> alreadyLiked: ',
+                alreadyLiked
+            )
+            const updateDoc = alreadyLiked
+                ? {
+                    $pull: {
+                       
+                        likeBy: email,
+                    },
+                }
+                : {
+                    $addToSet: {
+                      
+                        likeBy: email,
+                    },
+                }
+
+            await postCollections.updateOne(filter, updateDoc)
+
+            console.log(
+                'surute like er obosta alreadyLiked: ',
+                !alreadyLiked
+            )
+
+            res.send({
+                message: alreadyLiked ? 'Dislike Successful' : 'Like Successful',
+                liked: !alreadyLiked,
+            })
         })
 
 
