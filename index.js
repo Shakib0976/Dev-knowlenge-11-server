@@ -57,6 +57,15 @@ async function run() {
             res.send(result)
         })
 
+
+        // get all category data by category name
+        app.get('/category/:category', async (req, res) => {
+            const category = req.params.category;
+            const query = { category }
+            const result = await postCollections.find(query).toArray();
+            res.send(result)
+        })
+
         app.get('/allTask/email/:email', async (req, res) => {
             const email = req.params.email;
             const query = { email }
@@ -123,9 +132,9 @@ async function run() {
         app.patch('/like/:articleID', async (req, res) => {
             const id = req.params.articleID
             const email = req.body.email;
-            const filter = {_id : new ObjectId(id) }
+            const filter = { _id: new ObjectId(id) }
             const article = await postCollections.findOne(filter)
-            
+
             const alreadyLiked = article?.likeBy.includes(email)
             console.log(
                 'ekdom shurute like er obostha---> alreadyLiked: ',
@@ -134,13 +143,13 @@ async function run() {
             const updateDoc = alreadyLiked
                 ? {
                     $pull: {
-                       
+
                         likeBy: email,
                     },
                 }
                 : {
                     $addToSet: {
-                      
+
                         likeBy: email,
                     },
                 }
@@ -157,6 +166,22 @@ async function run() {
                 liked: !alreadyLiked,
             })
         })
+
+
+        // latest task collections
+        app.get('/article/latestArticle/letestDeadLine', async (req, res) => {
+            try {
+                const result = await postCollections
+                    .find({ date: { $ne: "" } })
+                    .sort({ date: 1 })
+                    .limit(6)
+                    .toArray();
+
+                res.send(result);
+            } catch (err) {
+                console.error('The error is:', err);
+            }
+        });
 
 
 
