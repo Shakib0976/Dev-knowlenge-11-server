@@ -1,6 +1,11 @@
 const express = require('express')
 const cors = require('cors')
 require('dotenv').config()
+
+const admin = require("firebase-admin");
+const serviceAccount = require("./devknowledge-Service-key.json");
+
+
 const app = express()
 const port = process.env.PORT || 3000
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
@@ -24,6 +29,43 @@ const client = new MongoClient(uri, {
         deprecationErrors: true,
     }
 });
+
+
+
+
+admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+});
+
+
+
+const varifyFirebaseToken = async (req, res, next) => {
+
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).send({ message: "Unauthorize access" });
+    }
+
+    const token = authHeader.split(' ')[1];
+
+
+    try {
+        const decoded = await admin.auth().verifyIdToken(token)
+        console.log('decoded', decoded);
+
+        req.decoded = decoded;
+        next();
+    }
+    catch (error) {
+        return res.status(401).send({ message: "Unauthorize access" })
+    }
+
+
+
+}
+
+
 
 async function run() {
     try {
@@ -66,12 +108,26 @@ async function run() {
             res.send(result)
         })
 
-        app.get('/allTask/email/:email', async (req, res) => {
+
+
+
+        app.get('/allTask/email/:email', varifyFirebaseToken, async (req, res) => {
+
+
             const email = req.params.email;
+
+
+            if (email !== req.decoded.email) {
+                return res.status(403).send({ message: "forbidden access" })
+            }
+
             const query = { email }
             const result = await postCollections.find(query).toArray();
             res.send(result)
         })
+
+
+
 
         // delete 
         app.delete('/allTask/:id', async (req, res) => {
