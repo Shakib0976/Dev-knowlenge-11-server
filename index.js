@@ -3,7 +3,10 @@ const cors = require('cors')
 require('dotenv').config()
 
 const admin = require("firebase-admin");
-const serviceAccount = require("./devknowledge-Service-key.json");
+
+const decoded = Buffer.from(process.env.FIREBASE_SERVICE_KEY, 'base64').toString('utf-8');
+
+const serviceAccount = JSON.parse(decoded)
 
 
 const app = express()
@@ -67,16 +70,17 @@ const varifyFirebaseToken = async (req, res, next) => {
 
 
 
+
 async function run() {
     try {
         // Connect the client to the server	(optional starting in v4.7)
-        await client.connect();
+        // await client.connect();
 
 
         const postCollections = client.db('DevTalks').collection('talks');
         const commentCollections = client.db('DevTalks').collection('comments');
 
-        app.post('/allTask', async (req, res) => {
+        app.post('/allTask', varifyFirebaseToken, async (req, res) => {
             const newPost = req.body;
             const result = await postCollections.insertOne(newPost)
             res.send(result)
@@ -120,6 +124,7 @@ async function run() {
             if (email !== req.decoded.email) {
                 return res.status(403).send({ message: "forbidden access" })
             }
+
 
             const query = { email }
             const result = await postCollections.find(query).toArray();
@@ -250,8 +255,8 @@ async function run() {
 
 
         // Send a ping to confirm a successful connection
-        await client.db("admin").command({ ping: 1 });
-        console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        // await client.db("admin").command({ ping: 1 });
+        // console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
         // Ensures that the client will close when you finish/error
         // await client.close();
