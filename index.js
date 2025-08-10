@@ -164,6 +164,27 @@ async function run() {
         })
 
 
+
+         app.put('/Task/new', async (req, res) => {
+            const id = req.params.id;
+            console.log(id);
+            const updateTask = req.body;
+            console.log(req.body);
+            try {
+                const result = await postCollections.updateOne(
+                    { _id: new ObjectId(id) },
+                    { $set: updateTask }
+                );
+
+                return res.send(result);
+
+            } catch (error) {
+                console.error(error);
+                res.status(500).json({ message: 'Server error during update' });
+            }
+        })
+
+
 // add comment to
 
         app.put('/allTask/comment/:id', async (req, res) => {
