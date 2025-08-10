@@ -163,6 +163,36 @@ async function run() {
             }
         })
 
+
+// add comment to
+
+        app.put('/allTask/comment/:id', async (req, res) => {
+            const id = req.params.id;
+            const comment = req.body.comment; 
+
+            if (!comment || !comment.text || !comment.email) {
+                return res.status(400).json({ message: 'Invalid comment data' });
+            }
+
+            const newComment = {
+                ...comment,
+                timestamp: new Date(),
+                commentID: new ObjectId(), 
+            };
+
+            try {
+                const result = await postCollections.updateOne(
+                    { _id: new ObjectId(id) },
+                    { $push: { comments: newComment } }
+                );
+
+                res.send(result);
+            } catch (error) {
+                console.error(error);
+                res.status(500).json({ message: 'Server error during comment update' });
+            }
+        });
+
         // post comment
 
         app.post('/comment', async (req, res) => {
@@ -195,7 +225,6 @@ async function run() {
             const email = req.body.email;
             const filter = { _id: new ObjectId(id) }
             const article = await postCollections.findOne(filter)
-
             const alreadyLiked = article?.likeBy.includes(email)
             console.log(
                 'ekdom shurute like er obostha---> alreadyLiked: ',
